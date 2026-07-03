@@ -19,7 +19,7 @@ This document outlines the requirements for the Chesstimation project. It is a l
     - [x] Modify the `generateSerialBoardMessage` function in `src/board.cpp` to include the promotion information in the message.
 
 
-## 3. WhitePawn iOS App Compatibility
+## 2. WhitePawn iOS App Compatibility
 
 - [x] **Investigate Communication Protocol:**
     - [x] Research the WhitePawn iOS app's communication protocol (e.g., OpenExchange Protocol, BLE characteristics, message formats).

@@ -1,7 +1,17 @@
 # BLE + USB Only Migration Plan
-**Date**: October 22, 2025
+**Originally written**: October 22, 2025
+**Last updated**: 2026-07-03
 **Goal**: Remove BT Classic stack, keep only BLE + USB
 **Expected Memory Savings**: 30-40KB RAM
+
+> **Status note (2026-07-03):** This migration is **complete** — BT Classic was
+> hard-removed in PR #4 (commit `fe7a3b5`). The plan below is preserved for
+> historical context. If you are reading this for guidance, note that:
+> - The function `changeConnection()` referenced in Step 3e was renamed to
+>   `initSerialPortCommunication()` (see `src/main.cpp:732`).
+> - The actual save/load fix in the merged code is more nuanced than Step 5
+>   suggests (see issue #4: the old BT slot at value 1 was reserved and the
+>   save writes 2 for BLE to avoid collision).
 
 ## Rationale
 

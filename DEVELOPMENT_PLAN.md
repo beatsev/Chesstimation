@@ -1,6 +1,13 @@
 # Chesstimation Development Plan
-**Date**: August 4, 2025  
+**Originally written**: August 4, 2025
+**Last updated**: 2026-07-03
 **Based on**: DEBUG_SESSION analysis and upstream codebase assessment
+
+> **Status note (2026-07-03):** This plan is historical. Several items have been
+> completed (BT Classic removal, LVGL 8→9 upgrade, BLE connection-mode persistence
+> fix) and some recommendations (e.g. "conditional compilation to disable BT
+> Classic OR BLE") are now moot. See the unchecked boxes below for what's still
+> open, and `MEMORY_ANALYSIS.md` for the current memory baseline.
 
 ## Executive Summary
 
