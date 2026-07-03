@@ -16,7 +16,7 @@ Für das Modul werden nur wenige Standard-Hardwarekomponenten benötigt.
 * Sowohl Weiß als auch Schwarz können von vorne gespielt werden.
 * Alle Züge des Gegners werden über die LEDs auf dem Brett angezeigt.
 * Stromversorgung über einen eingebauten Akku, der über USB-C geladen werden kann (mit 2200 mAh Lipo >7h Laufzeit, ~4h Ladezeit). 
-* Kommunikation wahlweise über USB-C, Bluetooth Classic oder BLE (Bluetooth Low Energy).
+* Kommunikation wahlweise über USB-C oder BLE (Bluetooth Low Energy).
 * Spielen ganz ohne Kabel ist somit möglich!
 * Alle Einstellungen und die Position des Figuren gehen beim Ausschalten des Geräts nicht verloren!
 * Das Ein- und Ausschalten dauert weniger als 2 Sekunden.

@@ -21,8 +21,8 @@ Chesstimation is an ESP32-based firmware that modernizes vintage Hegener+Glaser 
 - **IDE**: Visual Studio Code with PlatformIO extension
 - **Framework**: Arduino for ESP32
 - **Libraries**:
-  - LVGL 8.3.x (UI framework)
-  - TFT_eSPI 2.5.x (display driver)
+  - LVGL 9.4.0 (UI framework)
+  - TFT_eSPI 2.5.43 (display driver)
 
 ### Configuration Files
 - `platformio.ini`: Build configuration and library dependencies
@@ -47,7 +47,7 @@ Chesstimation is an ESP32-based firmware that modernizes vintage Hegener+Glaser 
 - Manages LED feedback for opponent moves via `milleniumLEDs[9][9]`
 
 **3. Display and UI Layer** (`main.cpp` + LVGL)
-- **Critical constraint**: Display buffer is fixed at `DISP_BUF_SIZE = 320 * 60` (38.4KB)
+- **Critical constraint**: Display buffer is `DISP_BUF_SIZE = 480 * 64` (~60KB), heap-allocated via `heap_caps_malloc(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL)` at runtime (see `src/main.cpp:1392`). The buffer size and allocator must not be changed without hardware revalidation.
 - LVGL-based touch interface for settings, piece selection, board display
 - Shows current position with 40x40 pixel chess piece bitmaps (defined in `pieces-bitmaps.cpp`)
 - Multi-language support (EN, ES, DE) via `lv_i18n.h/c`
@@ -55,7 +55,6 @@ Chesstimation is an ESP32-based firmware that modernizes vintage Hegener+Glaser 
 
 **4. Communication Layer** (`main.cpp`)
 - **USB Serial**: Direct USB-C connection for chess software
-- **Bluetooth Classic** (`BluetoothSerial`): Wireless connectivity for desktop apps
 - **BLE**: Low-energy Bluetooth for mobile apps (WhitePawn iOS, Chess for Android)
 - Protocol switching: Certabo vs Chesslink modes determined by `Board::emulation` flag
 
@@ -70,7 +69,7 @@ Chesstimation is an ESP32-based firmware that modernizes vintage Hegener+Glaser 
 ```
 Mephisto Board → Mephisto::readRow() → Board::piece[64] → generateSerialBoardMessage()
                                                           ↓
-                                      USB/BT/BLE → Chess Software (PC/Mobile)
+                                      USB/BLE → Chess Software (PC/Mobile)
                                                           ↑
 Chess Software Move → updateMilleniumLEDs() → Mephisto::writeRow() → Board LEDs
 ```
@@ -81,9 +80,9 @@ Chess Software Move → updateMilleniumLEDs() → Mephisto::writeRow() → Board
 - Total internal DRAM: ~320KB
 - `.dram0.data` segment limit: ~64KB for static/global data
 - Already consumed by:
-  - LVGL display buffer: 38.4KB
+  - LVGL display buffer: ~60KB (heap-allocated)
   - Chess piece bitmaps: ~1.4MB in flash (large arrays)
-  - Bluetooth stacks: BT Classic + BLE simultaneously
+  - BLE stack
   - Global arrays: `oldBoard[64]`, `mephistoLED[8][8]`, `led_buffer[8]`, etc.
 
 **Memory Management Rules (from memory_strategy.md):**
@@ -91,8 +90,7 @@ Chess Software Move → updateMilleniumLEDs() → Mephisto::writeRow() → Board
 2. Never increase `DISP_BUF_SIZE` or modify display buffer configuration
 3. Allocate dynamically on heap for temporary large buffers
 4. Consider `heap_caps_malloc(MALLOC_CAP_SPIRAM)` for non-critical data if PSRAM available
-5. Use conditional compilation to disable BT Classic OR BLE (not both) if adding features
-6. Monitor `.dram0.data` overflow errors during build - indicates static data limit exceeded
+5. Monitor `.dram0.data` overflow errors during build - indicates static data limit exceeded
 
 ## Development Constraints
 
@@ -107,7 +105,7 @@ The following areas have been extensively debugged and are fragile:
 **Rationale**: Previous DEBUG_SESSION documented extensive display integration challenges. Any changes risk breaking the working display system.
 
 ### Safe Modification Areas
-- Bluetooth communication logic (protocol messages)
+- BLE communication logic (protocol messages)
 - Chess move validation and piece tracking
 - Settings menu additions (within memory constraints)
 - LED feedback patterns
@@ -146,7 +144,7 @@ Examples: `WK1=0x0C`, `BQ1=0x0B`, `WP1=0x02`, `BP8=0x73`
 
 ### Adding a New Setting
 1. Add variable to globals in `main.cpp` (consider memory impact)
-2. Store/load from SPIFFS in `loadBoardSetup()`/`saveBoardSetup()`
+2. Store/load from SPIFFS in `loadBoardSettings()`/`saveBoardSettings()`
 3. Add UI element in settings screen creation (LVGL code)
 4. Create event handler for touch interaction
 5. Test memory usage: `esp_get_free_heap_size()`
@@ -175,7 +173,7 @@ Examples: `WK1=0x0C`, `BQ1=0x0B`, `WP1=0x02`, `BP8=0x73`
 2. Display shows chess position correctly after upload
 3. Touch calibration works (test in settings screen)
 4. Board reading functional (if hardware connected)
-5. Bluetooth pairing successful with test device
+5. BLE pairing successful with test device
 6. Free heap monitoring: `Serial.printf("Free heap: %d\n", esp_get_free_heap_size())`
 
 ## Important Project Documents
@@ -199,7 +197,6 @@ Examples: `WK1=0x0C`, `BQ1=0x0B`, `WP1=0x02`, `BP8=0x73`
 - Captured pieces must be removed before capturing piece is placed
 - Cannot combine with other Mephisto modules or power supplies
 - Display driver expects specific Waveshare 3.5" hardware (ILI9488-based)
-- BT Classic and BLE running simultaneously consumes significant memory
 
 ## External Dependencies
 

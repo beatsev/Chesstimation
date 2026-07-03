@@ -13,7 +13,7 @@ This project uses ESP32 hardware to connect an old Hegener+Glaser Mephisto Modul
 * Both White and Black can be played from the front.
 * All opponent's moves are displayed via the board's LEDs.
 * Power supply via built-in battery that can be charged via USB-C (with 2200 mAh lipo >7h running time, ~4h charging time). 
-* Communication with PC via USB-C, Bluetooth Classic or BLE (Bluetooth Low Energy).
+* Communication with PC via USB-C or BLE (Bluetooth Low Energy).
 * Playing completely without cables is possible!
 * All settings and the board position are not lost when the device is switched off!
 * Switching on and off takes less than 2 seconds.
@@ -178,7 +178,7 @@ Software development is done in C++ using:
 * Platform IO
 
 In Platform IO you need to install 2 additional libraries for this project:
-* LVGL 8.3.4 (you need to use Chesstimation's lv_conf.h)
-* TFT eSPI 2.5.2 (you need to use Chesstimation's as User_Setup.h and User_Setup_Select.h)
+* LVGL 9.4.0 (you need to use Chesstimation's lv_conf.h)
+* TFT eSPI 2.5.43 (you need to use Chesstimation's as User_Setup.h and User_Setup_Select.h)
 
 For flashing the firmware to the Lolin D32 without Platform IO I use ESP Flasher: https://github.com/Jason2866/ESP_Flasher/releases

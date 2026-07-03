@@ -20,7 +20,6 @@
 - **Libraries:**
     - `TFT_eSPI` for display.
     - `lvgl` for UI.
-    - `BluetoothSerial` for Bluetooth communication.
 - **File Naming:** Use `lowercase_snake_case` for file names.
 - **File Structure:**
     - `src/` contains all source code.

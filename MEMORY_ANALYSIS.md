@@ -24,9 +24,11 @@ This analysis identifies how to fit pending features (primarily **Chess Clock**)
 ## Current Memory Usage Breakdown
 
 ### Fixed Display Memory (CANNOT TOUCH)
-- **LVGL Display Buffer**: 38,400 bytes (320 * 60 * 2)
-  - Line 90-94 in main.cpp: `lv_color_t buf[DISP_BUF_SIZE]`
-  - ⚠️ **FORBIDDEN**: Never modify `DISP_BUF_SIZE`
+- **LVGL Display Buffer**: 61,440 bytes (480 * 64 * 2 bytes/pixel at 16-bit color depth)
+  - `src/main.cpp:108`: `#define DISP_BUF_SIZE (480 * 64)`
+  - `src/main.cpp:1392`: `dispBuf = heap_caps_malloc(DISP_BUF_SIZE, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);`
+  - The old LVGL 8 value of `320 * 60` is preserved as a commented-out constant for reference
+  - ⚠️ **FORBIDDEN**: Never modify `DISP_BUF_SIZE` or its allocator caps without hardware revalidation
 
 ### Flash Storage (Not RAM constrained)
 - **Chess piece bitmaps**: ~1.4MB (using `LV_ATTRIBUTE_LARGE_CONST`)
@@ -46,7 +48,7 @@ byte oldBoard[64];                       // 64 bytes
 uint16_t calibrationData[5];             // 10 bytes
 char incomingMessage[170];               // 170 bytes
 std::string replyString;                 // ~24 bytes + content
-lv_color_t buf[DISP_BUF_SIZE];          // 38,400 bytes ⚠️ DISPLAY
+lv_color_t buf[DISP_BUF_SIZE];          // 61,440 bytes (480*64) ⚠️ DISPLAY (now heap-allocated as `dispBuf`)
 ```
 **Subtotal (non-display)**: ~417 bytes
 
@@ -68,10 +70,8 @@ lv_obj_t *settingsScreen, *settingsBtn, ... // 120+ pointers
 **Subtotal**: ~960 bytes (120 pointers × 8 bytes)
 
 #### Communication Stacks (MAJOR MEMORY CONSUMER)
-- **BluetoothSerial**: ~30-40KB (BT Classic stack)
 - **BLE Stack**: ~20-30KB (BLE advertising, services, characteristics)
-- **Running BOTH simultaneously**: 50-70KB total
-- ⚠️ **OPPORTUNITY**: Conditional compilation can save 30-40KB
+- BT Classic was removed (PR #4, commit `fe7a3b5`)
 
 #### i18n Localization
 ```c
@@ -83,45 +83,18 @@ static lv_i18n_phrase_t es_singulars[] = {...};
 - **Opportunity**: Runtime language selection from PROGMEM
 
 ### Total Estimated RAM Usage
-- Display buffer: 38,400 bytes (**fixed**)
+- Display buffer: ~60,000 bytes (`480 * 64`, heap-allocated; was 38,400 in LVGL 8)
 - Global arrays: ~1,400 bytes
-- Bluetooth stacks: 50,000-70,000 bytes (**optimizable**)
+- BLE stack: ~20,000-30,000 bytes
 - LVGL heap: ~20,000-30,000 bytes (dynamic)
 - Application stack: ~8,000 bytes
-- **Total**: ~120,000-150,000 bytes (~40-50% of 320KB SRAM)
+- **Total**: ~110,000-130,000 bytes (~35-40% of 320KB SRAM)
 
 ## Memory Optimization Opportunities
 
-### Priority 1: Bluetooth Stack Conditional Compilation
-**Impact**: Save 30-40KB RAM
-**Risk**: Low (user selects connection type in settings)
-
-**Implementation**:
-```cpp
-// In main.cpp
-#if defined(ENABLE_BT_CLASSIC)
-  BluetoothSerial SerialBT;
-#endif
-
-#if defined(ENABLE_BLE)
-  BLEServer *pServer = NULL;
-  // BLE objects...
-#endif
-```
-
-**Build configurations** in platformio.ini:
-```ini
-[env:lolin_d32_bt]
-build_flags = -D ENABLE_BT_CLASSIC
-
-[env:lolin_d32_ble]
-build_flags = -D ENABLE_BLE
-
-[env:lolin_d32_both]
-build_flags = -D ENABLE_BT_CLASSIC -D ENABLE_BLE
-```
-
-**Memory saved**: 30-40KB (when only one stack is compiled)
+### Priority 1: ~~Bluetooth Stack Conditional Compilation~~ (RESOLVED)
+~~Save 30-40KB RAM by compiling only one of BT Classic or BLE.~~
+BT Classic was hard-removed in PR #4 (commit `fe7a3b5`); the BLE stack is now the only wireless stack. No further action.
 
 ### Priority 2: Message Buffer Optimization
 **Impact**: Save ~400-500 bytes
@@ -291,14 +264,14 @@ if (clockEnabled) {
 
 #### 3. Clock State Persistence
 **File**: main.cpp
-**Location**: `saveBoardSetup()` and `loadBoardSetup()` functions
+**Location**: `saveBoardSettings()` and `loadBoardSettings()` functions
 **Action**: Add clock state to SPIFFS file
 
 ```cpp
-// In saveBoardSetup()
+// In saveBoardSettings()
 file.write((byte*)&clockState, sizeof(ChessClock));
 
-// In loadBoardSetup()
+// In loadBoardSettings()
 file.read((byte*)&clockState, sizeof(ChessClock));
 ```
 
@@ -314,7 +287,7 @@ file.read((byte*)&clockState, sizeof(ChessClock));
 #### Memory Protection
 - ✅ Monitor free heap after each feature addition
 - ✅ Implement feature flags for easy rollback
-- ✅ Test all Bluetooth modes separately
+- ✅ Test BLE communication separately
 - ✅ Validate SPIFFS doesn't corrupt
 
 #### Build Validation
@@ -327,13 +300,6 @@ void setup() {
 
     // After all initialization
     Serial.printf("Free heap after init: %d bytes\n", esp_get_free_heap_size());
-
-    #ifdef ENABLE_BT_CLASSIC
-    Serial.println("BT Classic enabled");
-    #endif
-    #ifdef ENABLE_BLE
-    Serial.println("BLE enabled");
-    #endif
 }
 ```
 
