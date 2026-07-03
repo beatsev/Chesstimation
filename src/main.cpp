@@ -1853,6 +1853,11 @@ void setup()
   connection = BLE;
   // ledcWrite(0, 255);
   loadBoardSettings();
+  // BLE is the hard default on every power cycle (mirrors language default-to-DE).
+  // loadBoardSettings() may have restored a stale USB value from earlier firmware,
+  // so re-assert BLE here. A user who picks USB in this session will see it until
+  // the next power cycle, when the default reverts to BLE.
+  connection = BLE;
   ledcWrite(0, brightness);
   // if(chessBoard.emulation == 0 && connection == BLE)
   //   connection = USB;

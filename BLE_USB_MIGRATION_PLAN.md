@@ -12,6 +12,11 @@
 > - The actual save/load fix in the merged code is more nuanced than Step 5
 >   suggests (see issue #4: the old BT slot at value 1 was reserved and the
 >   save writes 2 for BLE to avoid collision).
+> - **Follow-up default** (issue #4 follow-up): `setup()` now re-asserts
+>   `connection = BLE` *after* `loadBoardSettings()` at `src/main.cpp:1858`,
+>   so a stale `0` saved by earlier firmware is overridden. BLE is the hard
+>   default on every power cycle; a USB choice from the in-session dropdown
+>   does not survive the next power cycle.
 
 ## Rationale
 

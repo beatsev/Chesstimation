@@ -55,7 +55,7 @@ Chesstimation is an ESP32-based firmware that modernizes vintage Hegener+Glaser 
 
 **4. Communication Layer** (`main.cpp`)
 - **USB Serial**: Direct USB-C connection for chess software
-- **BLE**: Low-energy Bluetooth for mobile apps (WhitePawn iOS, Chess for Android)
+- **BLE**: Low-energy Bluetooth for mobile apps (WhitePawn iOS, Chess for Android). **BLE is the hard default on every power cycle** (`src/main.cpp:1858`) — `setup()` re-asserts `connection = BLE` after `loadBoardSettings()`, so any stale USB value in SPIFFS is overridden. Users can still pick USB in the session, but on reboot the default reverts to BLE.
 - Protocol switching: Certabo vs Chesslink modes determined by `Board::emulation` flag
 
 **5. Power Management**
