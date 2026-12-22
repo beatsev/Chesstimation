@@ -30,7 +30,11 @@ This document outlines the requirements for the Chesstimation project. It is a l
     - [x] WhitePawn compatibility achieved through existing Chesslink/Millennium emulation mode.
     - [x] Removed unnecessary WhitePawn-specific emulation code to prevent bugs and maintain code simplicity.
     - [x] Users can connect WhitePawn app using the standard Chesslink/Millennium emulation mode.
-- [ ] **Test Compatibility:**
-    - [ ] Conduct thorough testing with the WhitePawn iOS app using Chesslink/Millennium emulation to ensure seamless communication and correct board state synchronization.
-
+- [x] **Test Compatibility:**
+    - [x] Tested on a wooden Mephisto München board running this fork:
+      WhitePawn via Chesslink/Millennium emulation works for Lichess Rapid
+      and for recording OTB games; the HIARCS app also works well with the
+      board. No separate WhitePawn or Blichess GhostChess emulation mode
+      needed — GhostChess is a DIY-board BLE protocol WhitePawn also
+      supports, not a competing product for this hardware.
 
