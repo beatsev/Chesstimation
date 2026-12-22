@@ -190,7 +190,7 @@ Die Software wurde in C/C++ entwickelt, unter Benutzung folgender Tools:
 * Platform IO
 
 In Platform IO braucht man zwei zusätzliche Bibliotheken:
-* LVGL 8.3.4 (you need to use Chesstimation's lv_conf.h)
-* TFT eSPI 2.5.2 (you need to use Chesstimation's as User_Setup.h and User_Setup_Select.h)
+* LVGL 9.4.0 (you need to use Chesstimation's lv_conf.h)
+* TFT eSPI 2.5.43 (you need to use Chesstimation's as User_Setup.h and User_Setup_Select.h)
 
 For flashing the firmware to the Lolin D32 without Platform IO I use ESP Flasher: https://github.com/Jason2866/ESP_Flasher/releases
