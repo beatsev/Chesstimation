@@ -242,6 +242,11 @@ void saveBoardSettings(void)
   File f = SPIFFS.open(BOARD_SETUP_FILE, "w");
   if (f)
   {
+    // Header: magic + format version, so future field additions can be
+    // detected instead of loading old files as garbage. Legacy files
+    // (pre-header) are still accepted by loadBoardSettings().
+    f.write((const byte *)"CS", 2);
+    f.write((byte)1); // settings format version
     f.write((const byte *)chessBoard.piece, 64);
     f.write((const byte *)chessBoard.piecesLifted, 64);
     f.write(chessBoard.liftedIdx);
@@ -274,6 +279,22 @@ void loadBoardSettings(void)
     File f = SPIFFS.open(BOARD_SETUP_FILE, "r");
     if (f)
     {
+      // Detect header (magic "CS" + version). Legacy payload is 134 bytes,
+      // with header 137; checking size alongside magic avoids misreading
+      // a legacy file whose first piece bytes happen to be 'C','S'.
+      // Legacy files start directly with the 64 piece bytes; rewind.
+      char magic[2];
+      if (f.size() >= 137 && f.readBytes(magic, 2) == 2 && magic[0] == 'C' && magic[1] == 'S')
+      {
+        uint8_t settingsVersion = 0;
+        f.readBytes((char *)&settingsVersion, 1);
+        // Version 1 payload layout = legacy layout. Future versions can
+        // branch here; unknown newer versions fall through best-effort.
+      }
+      else
+      {
+        f.seek(0);
+      }
       if (f.readBytes((char *)tempBoardSetup, 64) == 64)
       {
         for (int i = 0; i < 64; i++)
