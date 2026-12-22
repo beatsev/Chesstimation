@@ -279,10 +279,12 @@ void loadBoardSettings(void)
     File f = SPIFFS.open(BOARD_SETUP_FILE, "r");
     if (f)
     {
-      // Detect header (magic "CS" + version). Legacy files have no header
-      // and start directly with the 64 piece bytes; rewind for those.
+      // Detect header (magic "CS" + version). Legacy payload is 134 bytes,
+      // with header 137; checking size alongside magic avoids misreading
+      // a legacy file whose first piece bytes happen to be 'C','S'.
+      // Legacy files start directly with the 64 piece bytes; rewind.
       char magic[2];
-      if (f.readBytes(magic, 2) == 2 && magic[0] == 'C' && magic[1] == 'S')
+      if (f.size() >= 137 && f.readBytes(magic, 2) == 2 && magic[0] == 'C' && magic[1] == 'S')
       {
         uint8_t settingsVersion = 0;
         f.readBytes((char *)&settingsVersion, 1);
